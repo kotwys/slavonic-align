@@ -1,0 +1,19 @@
+@font-face {
+  font-family: Bukyvede;
+  font-weight: normal;
+  src: local("Bukyvede"), url("/fonts/BukyVede_Regular.ttf");
+}
+
+.cell {
+  -fx-padding: 0 2px;
+}
+
+.cell__pos {
+  -fx-font-size: 10px;
+  -fx-color: gray;
+}
+
+.uncial {
+  -fx-font-family: Bukyvede;
+  -fx-font-size: 20px;
+}

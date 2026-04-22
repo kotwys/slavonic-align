@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.TableView?>
+<?import javafx.scene.control.TableColumn?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+  fx:controller="io.github.kotwys.slavicalign.Controller"
+  spacing="10"
+  style="-fx-padding: 10">
+  <TableView fx:id="tokenTable" VBox.vgrow="ALWAYS" />
+</VBox>

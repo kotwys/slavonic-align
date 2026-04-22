@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.control.Label?>
+
+<fx:root xmlns:fx="http://javafx.com/fxml"
+  type="javafx.scene.layout.VBox"
+  styleClass="cell">
+  <Label fx:id="posLabel" text="000.0.0" styleClass="cell__pos" />
+  <Label fx:id="tokenLabel" styleClass="uncial" />
+</fx:root>
