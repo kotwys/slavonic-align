@@ -1,5 +1,6 @@
 package io.github.kotwys.slavicalign
 
+import java.io.File
 import java.io.FileInputStream
 
 import javafx.beans.property.SimpleObjectProperty
@@ -19,16 +20,16 @@ class Controller {
     @FXML
     lateinit var tokenTable: TableView<List<Token?>>
 
-    @FXML
-    fun initialize() {
-        val files = listOf("ostromir.xml", "arkh.xml")
+    fun runCollation(filePaths: List<String>) {
         val parser = TeiParser()
-        val witnesses = files.map { name ->
-            val stream = FileInputStream(name)
+        val witnesses = filePaths.map { path ->
+            val name = File(path).name
+            val stream = FileInputStream(path)
             val tokens = parser.parse(stream)
             makeWitness(name, tokens)
         }
-        setupTable(files)
+        val fileNames = filePaths.map { File(it).name }
+        setupTable(fileNames)
         tokenTable.items = FXCollections.observableArrayList(
             collate(witnesses)
         )

@@ -1,0 +1,23 @@
+<?xml version="1.0" encoding="utf-8"?>
+<?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.ListView?>
+<?import javafx.scene.control.Button?>
+
+<VBox xmlns:fx="http://javafx.com/fxml"
+  fx:controller="io.github.kotwys.slavicalign.FileSelectController"
+  spacing="10"
+  style="-fx-padding: 20">
+  <Label
+    text="Выберите файлы списков в формате XML-TEI с разметкой слов, загруженные с портала «Манускрипт»."
+    wrapText="true"
+    minHeight="-Infinity"
+    />
+  <HBox spacing="10">
+    <Button text="Добавить файлы" onAction="#addFiles"/>
+    <Button text="Удалить" onAction="#removeSelected"/>
+    <Button text="Сравнить" fx:id="collateButton" onAction="#proceed" disable="true"/>
+  </HBox>
+  <ListView fx:id="fileListView" VBox.vgrow="ALWAYS"/>
+</VBox>
