@@ -2,7 +2,7 @@ package io.github.kotwys.slavicalign.tei
 
 import javax.xml.stream.XMLInputFactory
 import javax.xml.stream.XMLStreamConstants
-import java.io.InputStream
+import java.io.Reader
 
 class TeiParser {
     private enum class ParserState {
@@ -13,8 +13,8 @@ class TeiParser {
 
     private val factory = XMLInputFactory.newInstance()
 
-    fun parse(stream: InputStream): List<Token> {
-        val reader = factory.createXMLStreamReader(stream)
+    fun parse(reader: Reader): List<Token> {
+        val xmlReader = factory.createXMLStreamReader(reader)
         val tokens = mutableListOf<Token>()
 
         val currentText = StringBuilder()
@@ -31,30 +31,30 @@ class TeiParser {
             lemma = null
         }
 
-        while (reader.hasNext()) {
-            when (reader.next()) {
+        while (xmlReader.hasNext()) {
+            when (xmlReader.next()) {
                 XMLStreamConstants.START_ELEMENT -> {
-                    when (reader.localName) {
+                    when (xmlReader.localName) {
                         "w" -> {
                             reset(ParserState.INSIDE_WORD)
-                            id = reader.getAttributeValue(null, "id")
-                            lemma = reader.getAttributeValue(null, "lemma")
+                            id = xmlReader.getAttributeValue(null, "id")
+                            lemma = xmlReader.getAttributeValue(null, "lemma")
                         }
                         "pc" -> {
                             reset(ParserState.INSIDE_PUNCT)
-                            id = reader.getAttributeValue(null, "id")
+                            id = xmlReader.getAttributeValue(null, "id")
                         }
                     }
                 }
 
                 XMLStreamConstants.CHARACTERS -> {
                     if (state == ParserState.INSIDE_WORD || state == ParserState.INSIDE_PUNCT) {
-                        currentText.append(reader.text)
+                        currentText.append(xmlReader.text)
                     }
                 }
 
                 XMLStreamConstants.END_ELEMENT -> {
-                    when (reader.localName) {
+                    when (xmlReader.localName) {
                         "w" -> {
                             tokens.add(Word(
                                 id = id!!,

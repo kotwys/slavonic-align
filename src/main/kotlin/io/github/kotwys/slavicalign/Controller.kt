@@ -2,6 +2,8 @@ package io.github.kotwys.slavicalign
 
 import java.io.File
 import java.io.FileInputStream
+import java.io.InputStreamReader
+import java.nio.charset.StandardCharsets
 
 import javafx.beans.property.SimpleObjectProperty
 import javafx.collections.FXCollections
@@ -25,7 +27,8 @@ class Controller {
         val witnesses = filePaths.map { path ->
             val name = File(path).name
             val stream = FileInputStream(path)
-            val tokens = parser.parse(stream)
+            val reader = InputStreamReader(stream, StandardCharsets.UTF_8)
+            val tokens = parser.parse(reader)
             makeWitness(name, tokens)
         }
         val fileNames = filePaths.map { File(it).name }
