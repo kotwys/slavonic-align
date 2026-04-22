@@ -28,7 +28,7 @@ fun collate(witnesses: List<SimpleWitness>): List<List<Token?>> {
     algorithm.collate(graph, witnesses)
 
     val traversal = VariantGraphTraversal.of(graph)
-    return traversal
+    val rows = traversal
         .filter { it.tokens().isNotEmpty() }
         .map { vertex ->
             val row = MutableList<Token?>(witnesses.size, { _ -> null})
@@ -38,4 +38,8 @@ fun collate(witnesses: List<SimpleWitness>): List<List<Token?>> {
             }
             row.toList()
         }
+
+    val start = rows.indexOfFirst { it.none { t -> t == null } }.coerceAtLeast(0)
+    val end = rows.indexOfLast { it.none { t -> t == null } } + 1
+    return if (start < end) rows.subList(start, end) else rows
 }
