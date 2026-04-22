@@ -1,11 +1,29 @@
 <?xml version="1.0" encoding="utf-8"?>
 <?import javafx.scene.layout.VBox?>
+<?import javafx.scene.layout.HBox?>
 <?import javafx.scene.control.TableView?>
 <?import javafx.scene.control.TableColumn?>
+<?import javafx.scene.control.Label?>
+<?import javafx.scene.control.Separator?>
+<?import javafx.scene.control.ScrollPane?>
 
-<VBox xmlns:fx="http://javafx.com/fxml"
+<HBox xmlns:fx="http://javafx.com/fxml"
   fx:controller="io.github.kotwys.slavicalign.Controller"
   spacing="10"
   style="-fx-padding: 10">
-  <TableView fx:id="tokenTable" VBox.vgrow="ALWAYS" />
-</VBox>
+  <TableView fx:id="tokenTable" HBox.hgrow="ALWAYS"/>
+  <VBox spacing="8" prefWidth="180" style="-fx-padding: 5">
+    <Label text="Слово" style="-fx-font-size: 11; -fx-text-fill: gray"/>
+    <Label fx:id="detailContent" styleClass="uncial"/>
+    <Label fx:id="detailId" style="-fx-font-size: 11"/>
+    <Label fx:id="detailPosition" style="-fx-font-size: 11"/>
+    <Separator/>
+    <Label text="Лемма" style="-fx-font-size: 11; -fx-text-fill: gray"/>
+    <Label fx:id="detailLemma" styleClass="uncial"/>
+    <Separator/>
+    <Label text="Грамматика" style="-fx-font-size: 11; -fx-text-fill: gray"/>
+    <ScrollPane fitToWidth="true" hbarPolicy="NEVER" VBox.vgrow="ALWAYS">
+      <VBox fx:id="featuresBox" spacing="2"/>
+    </ScrollPane>
+  </VBox>
+</HBox>
