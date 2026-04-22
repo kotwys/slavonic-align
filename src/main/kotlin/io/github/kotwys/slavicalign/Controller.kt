@@ -2,19 +2,29 @@ package io.github.kotwys.slavicalign
 
 import java.io.File
 import java.io.FileInputStream
+import java.io.FileOutputStream
 import java.io.InputStreamReader
+import java.io.OutputStreamWriter
 import java.nio.charset.StandardCharsets
+
+import javax.xml.stream.XMLOutputFactory
 
 import javafx.beans.property.SimpleObjectProperty
 import javafx.collections.FXCollections
 import javafx.fxml.FXML
+import javafx.scene.control.Alert
+import javafx.scene.control.ButtonType
 import javafx.scene.control.Label
 import javafx.scene.control.SelectionMode
 import javafx.scene.control.TableView
 import javafx.scene.control.TableColumn
 import javafx.scene.layout.HBox
 import javafx.scene.layout.VBox
+import javafx.stage.FileChooser
+import javafx.stage.Stage
 import javafx.util.Callback
+
+import eu.interedition.collatex.simple.SimpleVariantGraphSerializer
 
 import io.github.kotwys.slavicalign.collate.collate
 import io.github.kotwys.slavicalign.collate.makeWitness
@@ -41,6 +51,8 @@ class Controller {
     @FXML
     lateinit var featuresBox: VBox
 
+    private var graph: eu.interedition.collatex.VariantGraph? = null
+
     fun runCollation(filePaths: List<String>) {
         val parser = TeiParser()
         val witnesses = filePaths.map { path ->
@@ -51,16 +63,39 @@ class Controller {
             makeWitness(name, tokens)
         }
         val fileNames = filePaths.map { File(it).name }
+        val result = collate(witnesses)
+        graph = result.graph
         setupTable(fileNames)
-        tokenTable.items = FXCollections.observableArrayList(
-            collate(witnesses)
-        )
+        tokenTable.items = FXCollections.observableArrayList(result.rows)
         tokenTable.selectionModel.cellSelectionEnabledProperty().set(true)
         tokenTable.selectionModel.selectionMode = SelectionMode.SINGLE
         tokenTable.focusModel.focusedCellProperty().addListener { _, _, _ ->
             updateDetail()
         }
         clearDetail()
+    }
+
+    @FXML
+    fun exportTei() {
+        val g = graph ?: return
+        val chooser = FileChooser()
+        chooser.title = "Экспорт TEI"
+        chooser.extensionFilters.add(
+            FileChooser.ExtensionFilter("XML файлы", "*.xml")
+        )
+        chooser.initialFileName = "collation.xml"
+        val file = chooser.showSaveDialog(tokenTable.scene.window) ?: return
+        try {
+            val writer = OutputStreamWriter(FileOutputStream(file), StandardCharsets.UTF_8)
+            val xmlWriter = XMLOutputFactory.newInstance().createXMLStreamWriter(writer)
+            SimpleVariantGraphSerializer(g).toTEI(xmlWriter)
+            xmlWriter.close()
+            writer.close()
+        } catch (e: Exception) {
+            val alert = Alert(Alert.AlertType.ERROR, e.localizedMessage, ButtonType.OK)
+            alert.headerText = "Ошибка при экспорте"
+            alert.showAndWait()
+        }
     }
 
     private fun updateDetail() {

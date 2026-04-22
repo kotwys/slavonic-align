@@ -15,7 +15,12 @@ fun makeWitness(filename: String, tokens: List<Token>): SimpleWitness {
     return witness
 }
 
-fun collate(witnesses: List<SimpleWitness>): List<List<Token?>> {
+data class CollationResult(
+    val rows: List<List<Token?>>,
+    val graph: VariantGraph
+)
+
+fun collate(witnesses: List<SimpleWitness>): CollationResult {
     val sigilToIdx = witnesses
         .mapIndexed { index, it -> Pair(it.sigil, index) }
         .toMap()
@@ -41,5 +46,6 @@ fun collate(witnesses: List<SimpleWitness>): List<List<Token?>> {
 
     val start = rows.indexOfFirst { it.none { t -> t == null } }.coerceAtLeast(0)
     val end = rows.indexOfLast { it.none { t -> t == null } } + 1
-    return if (start < end) rows.subList(start, end) else rows
+    val trimmed = if (start < end) rows.subList(start, end) else rows
+    return CollationResult(trimmed, graph)
 }

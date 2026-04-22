@@ -6,12 +6,16 @@
 <?import javafx.scene.control.Label?>
 <?import javafx.scene.control.Separator?>
 <?import javafx.scene.control.ScrollPane?>
+<?import javafx.scene.control.Button?>
 
 <HBox xmlns:fx="http://javafx.com/fxml"
   fx:controller="io.github.kotwys.slavicalign.Controller"
   spacing="10"
   style="-fx-padding: 10">
-  <TableView fx:id="tokenTable" HBox.hgrow="ALWAYS"/>
+  <VBox spacing="5" HBox.hgrow="ALWAYS">
+    <Button text="Экспорт TEI" onAction="#exportTei"/>
+    <TableView fx:id="tokenTable" VBox.vgrow="ALWAYS"/>
+  </VBox>
   <VBox spacing="8" prefWidth="180" style="-fx-padding: 5">
     <Label text="Слово" style="-fx-font-size: 11; -fx-text-fill: gray"/>
     <Label fx:id="detailContent" styleClass="uncial"/>
