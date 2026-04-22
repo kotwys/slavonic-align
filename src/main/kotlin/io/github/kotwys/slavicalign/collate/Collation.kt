@@ -2,7 +2,6 @@ package io.github.kotwys.slavicalign.collate
 
 import eu.interedition.collatex.CollationAlgorithmFactory
 import eu.interedition.collatex.VariantGraph
-import eu.interedition.collatex.matching.EqualityTokenComparator
 import eu.interedition.collatex.simple.SimpleWitness
 import eu.interedition.collatex.util.VariantGraphTraversal
 
@@ -25,8 +24,7 @@ fun collate(witnesses: List<SimpleWitness>): CollationResult {
         .mapIndexed { index, it -> Pair(it.sigil, index) }
         .toMap()
 
-    // TODO: can use custom comparator
-    val comparator = EqualityTokenComparator()
+    val comparator = FuzzyTokenComparator(1)
     val algorithm = CollationAlgorithmFactory.needlemanWunsch(comparator)
 
     val graph = VariantGraph()
