@@ -16,6 +16,8 @@ class TeiParser {
         val currentFeatures = mutableMapOf<String, String>()
         var insideWord = false
         var insidePc = false
+        var insideF = false
+        var currentFName: String? = null
         var id: String? = null
         var lemma: String? = null
         var pendingSuffix = ""
@@ -50,6 +52,18 @@ class TeiParser {
                         }
                         "pc" -> {
                             insidePc = true
+                        }
+                        "f" -> {
+                            if (insideWord) {
+                                insideF = true
+                                currentFName = xmlReader.getAttributeValue(null, "name")
+                            }
+                        }
+                        "symbol" -> {
+                            if (insideF && currentFName != null) {
+                                val value = xmlReader.getAttributeValue(null, "value")
+                                if (value != null) currentFeatures[currentFName!!] = value
+                            }
                         }
                     }
                 }
@@ -89,6 +103,10 @@ class TeiParser {
                             } else {
                                 pendingSuffix += pcText
                             }
+                        }
+                        "f" -> {
+                            insideF = false
+                            currentFName = null
                         }
                     }
                 }
