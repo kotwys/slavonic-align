@@ -5,12 +5,6 @@ import javax.xml.stream.XMLStreamConstants
 import java.io.Reader
 
 class TeiParser {
-    private enum class ParserState {
-        INSIDE_WORD,
-        INSIDE_PUNCT,
-        OTHER        
-    }
-
     private val factory = XMLInputFactory.newInstance()
 
     fun parse(reader: Reader): List<Token> {
@@ -18,14 +12,20 @@ class TeiParser {
         val tokens = mutableListOf<Token>()
 
         val currentText = StringBuilder()
+        val currentSuffix = StringBuilder()
         val currentFeatures = mutableMapOf<String, String>()
-        var state = ParserState.INSIDE_WORD
+        var insideWord = false
+        var insidePc = false
         var id: String? = null
         var lemma: String? = null
+        var pendingSuffix = ""
 
-        fun reset(newState: ParserState) {
-            state = newState
+        val position = PositionTracker()
+
+        fun resetWord() {
+            insideWord = false
             currentText.setLength(0)
+            currentSuffix.setLength(0)
             currentFeatures.clear()
             id = null
             lemma = null
@@ -35,43 +35,60 @@ class TeiParser {
             when (xmlReader.next()) {
                 XMLStreamConstants.START_ELEMENT -> {
                     when (xmlReader.localName) {
+                        "pb" -> {
+                            val n = xmlReader.getAttributeValue(null, "n")
+                            if (n != null) position.onPb(n)
+                        }
+                        "cb" -> position.onCb()
+                        "lb" -> position.onLb()
                         "w" -> {
-                            reset(ParserState.INSIDE_WORD)
+                            pendingSuffix = ""
+                            resetWord()
+                            insideWord = true
                             id = xmlReader.getAttributeValue(null, "id")
                             lemma = xmlReader.getAttributeValue(null, "lemma")
                         }
                         "pc" -> {
-                            reset(ParserState.INSIDE_PUNCT)
-                            id = xmlReader.getAttributeValue(null, "id")
+                            insidePc = true
                         }
                     }
                 }
 
                 XMLStreamConstants.CHARACTERS -> {
-                    if (state == ParserState.INSIDE_WORD || state == ParserState.INSIDE_PUNCT) {
+                    if (insideWord) {
                         currentText.append(xmlReader.text)
+                    } else if (insidePc) {
+                        currentSuffix.append(xmlReader.text)
                     }
                 }
 
                 XMLStreamConstants.END_ELEMENT -> {
                     when (xmlReader.localName) {
                         "w" -> {
-                            tokens.add(Word(
+                            tokens.add(Token(
                                 id = id!!,
                                 content = currentText.toString()
                                     .trim()
                                     .let { fixDiacritics(it) },
+                                position = position.current(),
                                 lemma = lemma,
                                 features = currentFeatures.toMap(),
+                                suffix = pendingSuffix,
                             ))
-                            reset(ParserState.OTHER)
+                            resetWord()
                         }
                         "pc" -> {
-                            tokens.add(Punctuation(
-                                id = id!!,
-                                content = currentText.toString(),
-                            ))
-                            reset(ParserState.OTHER)
+                            val pcText = currentSuffix.toString()
+                            currentSuffix.setLength(0)
+                            insidePc = false
+                            if (tokens.isNotEmpty()) {
+                                val last = tokens.last()
+                                tokens[tokens.lastIndex] = last.copy(
+                                    suffix = last.suffix + pcText
+                                )
+                            } else {
+                                pendingSuffix += pcText
+                            }
                         }
                     }
                 }
@@ -84,4 +101,34 @@ class TeiParser {
     private fun fixDiacritics(input: String): String {
         return input.replace("˜", "\u0483")
     }
+}
+
+class PositionTracker {
+    var sheet: Int = 0
+        private set
+    var side: Int = 0
+        private set
+    var column: Int = 1
+        private set
+    var line: Int = 1
+        private set
+
+    fun onPb(n: String) {
+        val parts = n.split(".")
+        sheet = parts[0].toInt()
+        side = parts.getOrElse(1) { "1" }.toInt()
+        column = 1
+        line = 1
+    }
+
+    fun onCb() {
+        column++
+        line = 1
+    }
+
+    fun onLb() {
+        line++
+    }
+
+    fun current(): Position = Position(sheet, side, column, line)
 }

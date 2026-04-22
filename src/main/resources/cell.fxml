@@ -5,6 +5,6 @@
 <fx:root xmlns:fx="http://javafx.com/fxml"
   type="javafx.scene.layout.VBox"
   styleClass="cell">
-  <Label fx:id="posLabel" text="000.0.0" styleClass="cell__pos" />
+  <Label fx:id="posLabel" styleClass="cell__pos" />
   <Label fx:id="tokenLabel" styleClass="uncial" />
 </fx:root>

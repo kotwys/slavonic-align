@@ -7,13 +7,10 @@ import eu.interedition.collatex.simple.SimpleWitness
 import eu.interedition.collatex.util.VariantGraphTraversal
 
 import io.github.kotwys.slavicalign.tei.Token
-import io.github.kotwys.slavicalign.tei.Word
 
 fun makeWitness(filename: String, tokens: List<Token>): SimpleWitness {
     val witness = SimpleWitness(filename)
-    val converted = tokens
-        .filterIsInstance(Word::class.java)
-        .map { CollationToken(it, witness) }
+    val converted = tokens.map { CollationToken(it, witness) }
     witness.tokens = converted
     return witness
 }

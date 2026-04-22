@@ -11,6 +11,7 @@ import io.github.kotwys.slavicalign.tei.Token
 class CollateCell : TableCell<List<Token?>, Token?>() {
     private val root: VBox = VBox()
 
+    @FXML lateinit var posLabel: Label
     @FXML lateinit var tokenLabel: Label
 
     init {
@@ -25,7 +26,8 @@ class CollateCell : TableCell<List<Token?>, Token?>() {
         if (empty || item == null) {
             graphic = null
         } else {
-            tokenLabel.text = item.content
+            posLabel.text = item.position.toString()
+            tokenLabel.text = item.content + item.suffix
             graphic = root
         }
     }
