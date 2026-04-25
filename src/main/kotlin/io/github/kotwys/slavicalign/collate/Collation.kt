@@ -42,8 +42,8 @@ fun collate(witnesses: List<SimpleWitness>): CollationResult {
             row.toList()
         }
 
-    val start = rows.indexOfFirst { it.none { t -> t == null } }.coerceAtLeast(0)
-    val end = rows.indexOfLast { it.none { t -> t == null } } + 1
+    val start = rows.indexOfFirst { it.count { t -> t != null } >= 2 }.coerceAtLeast(0)
+    val end = rows.indexOfLast { it.count { t -> t != null } >= 2 } + 1
     val trimmed = if (start < end) rows.subList(start, end) else rows
     return CollationResult(trimmed, graph)
 }
