@@ -8,7 +8,7 @@ import javafx.stage.Stage
 class MainApp : Application() {
     override fun start(stage: Stage?) {
         val fxmlLoader = FXMLLoader(javaClass.getResource("/select_files.fxml"))
-        val scene = Scene(fxmlLoader.load(), 500.0, 400.0)
+        val scene = Scene(fxmlLoader.load(), 500.0, 600.0)
         scene.stylesheets.add(
             javaClass.getResource("/style.css")?.toExternalForm()
         )

@@ -9,10 +9,12 @@ import java.nio.charset.StandardCharsets
 
 import javax.xml.stream.XMLOutputFactory
 
+import javafx.application.Platform
 import javafx.beans.property.SimpleObjectProperty
 import javafx.collections.FXCollections
 import javafx.fxml.FXML
 import javafx.scene.control.Alert
+import javafx.scene.control.Button
 import javafx.scene.control.ButtonType
 import javafx.scene.control.Label
 import javafx.scene.control.SelectionMode
@@ -51,7 +53,12 @@ class Controller {
     @FXML
     lateinit var featuresBox: VBox
 
+    @FXML
+    lateinit var exportButton: Button
+
     private var graph: eu.interedition.collatex.VariantGraph? = null
+
+    private var currentToken: Token? = null
 
     fun runCollation(filePaths: List<String>) {
         val parser = TeiParser()
@@ -98,6 +105,34 @@ class Controller {
         }
     }
 
+    @FXML
+    fun copyContent() {
+        val token = currentToken ?: return
+        val clipboard = javafx.scene.input.Clipboard.getSystemClipboard()
+        val content = javafx.scene.input.ClipboardContent()
+        content.putString(token.content)
+        clipboard.setContent(content)
+    }
+
+    @FXML
+    fun copyId() {
+        val token = currentToken ?: return
+        val clipboard = javafx.scene.input.Clipboard.getSystemClipboard()
+        val content = javafx.scene.input.ClipboardContent()
+        content.putString(token.id)
+        clipboard.setContent(content)
+    }
+
+    @FXML
+    fun copyLemma() {
+        val token = currentToken ?: return
+        val lemma = token.lemma ?: return
+        val clipboard = javafx.scene.input.Clipboard.getSystemClipboard()
+        val content = javafx.scene.input.ClipboardContent()
+        content.putString(lemma)
+        clipboard.setContent(content)
+    }
+
     private fun updateDetail() {
         val cell = tokenTable.focusModel.focusedCell
         val rowIdx = cell.row
@@ -112,6 +147,7 @@ class Controller {
             clearDetail()
             return
         }
+        currentToken = token
         detailContent.text = token.content + token.suffix
         detailId.text = token.id
         detailPosition.text = token.position.toString()
@@ -131,6 +167,7 @@ class Controller {
     }
 
     private fun clearDetail() {
+        currentToken = null
         detailContent.text = ""
         detailId.text = ""
         detailPosition.text = ""
